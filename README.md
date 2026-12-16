@@ -1,8 +1,8 @@
 <h1 align="center">Hi, I'm Vishnu 👋</h1>
 
 <p align="center">
-  <b>AI/ML engineer · MSc Computing Science @ University College Cork</b><br/>
-  I build applied ML and mobile software that ships to real users, from computer vision to agents to Android apps.
+  <b>MSc Computing Science @ University College Cork · Software & ML Engineer</b><br/>
+  I take models out of notebooks and into apps people actually use.
 </p>
 
 <p align="center">
@@ -15,24 +15,24 @@
 
 ### 🧭 About me
 
-- 🎓 **MSc Computing Science**, University College Cork (2026–27) · **B.E. in AI & ML**, JSS Academy of Technical Education, Bangalore
-- 💼 **AI/ML intern at IrisIdea Techsolutions**: built a Kalman-filter motion-prediction algorithm for live vehicle tracking and trained an 84-class plant-disease classifier
-- 🔬 **Currently working on:** deepfake voice detection, Android development and team-built web apps
-- 🎯 **Looking for:** graduate software / AI & data roles in Ireland for 2027
-- 🚀 Outside code: rocketry society, canoe club and scuba diving. I was also Powertrain Head for a Formula Student team at SUPRA SAE India
+- 🎓 **MSc Computing Science**, University College Cork (until Sep 2027) · **B.E. in AI & ML**, JSS Academy of Technical Education, Bangalore
+- 💼 **AI/ML Intern at Irisidea:** trained the disease-detection models behind **LeafAid**, a plant-health app live on Google Play, and built a motion-prediction service for real-time vehicle tracking
+- 🔬 **Now:** voice deepfake detection (my MSc project, AI + security)
+- 🎯 **Looking for:** graduate software engineering and AI/data roles in Ireland
+- 🚀 **Off-screen:** building a model rocket with UCC's Space Exploration and Rocketry Society, the UCC Canoe Club, and scuba diving
 
 ---
 
-### 🛠️ Tech stack
+### 💼 Industry work: Irisidea (AI/ML Intern)
 
-<p>
-  <img src="https://skillicons.dev/icons?i=py,kotlin,java,dart&theme=dark" alt="Languages"/><br/>
-  <img src="https://skillicons.dev/icons?i=pytorch,tensorflow,opencv,sklearn&theme=dark" alt="ML"/><br/>
-  <img src="https://skillicons.dev/icons?i=androidstudio,flutter,firebase,flask,nextjs,prisma,postgres,sqlite&theme=dark" alt="Apps and backend"/><br/>
-  <img src="https://skillicons.dev/icons?i=git,linux,gcp,vercel,latex&theme=dark" alt="Tools"/>
-</p>
+**🌱 LeafAid**, a plant-health app on Google Play (Flutter, Firebase)
+- Trained and ensembled **MobileNet, EfficientNet and ConvNeXt-Tiny** on an 84-class plant-disease dataset, reaching **80–83% test accuracy**
+- Built the disease-prediction screens and the weather and soil feature extraction that feeds the app's risk scoring
+- Integrated the weather-stress, crop-recommendation and image-sanitiser features, and shipped release 1.4.9 to Google Play
 
-**Also:** Google ADK (agents & tool calling) · Gemini API · YOLOv7 · MediaPipe · Kalman filtering · LightGBM · Room · Jetpack Navigation · Power BI · Jira / Agile
+**🛰️ Real-time vehicle tracking**
+- Wrote most of the Python motion-prediction service: a **Kalman-style predict-and-correct engine** that turns GPS updates arriving every 10–15 s into smooth, route-following map movement
+- Handles off-route detection, auto-reverse and slowing at stops, and runs as a **Redis pub/sub** service that publishes predicted positions every second → [code](https://github.com/vbSHADOW7/vehicle_tracking_prediction_layer)
 
 ---
 
@@ -40,29 +40,38 @@
 
 | Project | What it does | Stack |
 | --- | --- | --- |
-| 🌊 **[Selkie](https://github.com/vbSHADOW7/Selkie)** | Android app for sea swimmers around Cork: 12 swim spots with live sea temperature, waves, tides and EPA water quality, plus a personal swim log that works offline | Kotlin · Jetpack Navigation · Room · REST APIs |
-| 🛰️ **[Motion Prediction Layer](https://github.com/vbSHADOW7/vehicle_tracking_prediction_layer)** | Turns sparse GPS pings (every 10–15 s) into smooth, physics-based marker movement along a route, so tracked vehicles stop jumping around the map | Python · physics-based motion model · dead reckoning |
-| 🤖 **[Personal Helper Agent](https://github.com/vbSHADOW7/Personal-helper-agent)** | Modular AI assistant that uses tool calling (time, calculator, web search) and is designed to grow into a multi-agent system | Python · Google ADK · Gemini |
-| 🗣️ **[Multilingual Voice Chatbot](https://github.com/vbSHADOW7/Multilingual_chatbot_app_with_voice_assist)** | Android chatbot you can talk to in several languages: offline speech recognition, Gemini replies, spoken answers | Kotlin · Vosk · Gemini API · Android TTS |
-| 🚗 **[Occlusion Handling](https://github.com/vbSHADOW7/Occlusion_handling_with_yolov7_and_kalman_filter)** | Keeps tracking objects for autonomous driving while they are hidden behind other objects, by pairing YOLOv7 detection with a Kalman filter | Python · YOLOv7 · Kalman filter |
-| 😴 **[Drowsiness Detection](https://github.com/vbSHADOW7/Drowsiness_detection)** | Real-time driver drowsiness alert from the eye aspect ratio (EAR) on face landmarks, with no training dataset needed | Python · OpenCV · MediaPipe |
+| 🌊 **[Selkie](https://github.com/vbSHADOW7/Selkie)** <br/><sub>solo · UCC</sub> | Android app for Cork sea swimmers: live sea temperature, waves, tides and EPA water quality for 12 swim spots, plus a swim log. The three APIs load in parallel, each fails gracefully on its own, and conditions are cached for offline use | Kotlin · Room · Retrofit · Jetpack Navigation |
+| 🏠 **[SyncSpace](https://github.com/Vardhan02/SyncSpace)** <br/><sub>team of 6 · UCC</sub> | Roommate-matching web app. **I built most of the Spring Boot backend:** Supabase auth and storage, onboarding, the swipe deck, likes and matches, house applications, match ranking, and background photo checks on listings via a vision model | Java · Spring Boot · Supabase · PostgreSQL |
+| 📊 **[Trueline](https://github.com/Vardhan02/Trueline)** <br/><sub>team of 3 · Corkathon 2026</sub> | Daily finance brief for small businesses, built in 12 hours. It links every figure back to the file and row it came from. **I fixed bugs, sped up the slow paths, hardened security and deployed it** on Vercel with Postgres | Node.js · PostgreSQL · Vercel |
+| 🦯 **BLAST: AI Blind Assist** <br/><sub>team of 4 · 🏆 Best Project</sub> | Voice assistant for visually impaired people: YOLOv8 + MiDaS give spoken object distances ("chair, 2 metres, centre-left"), Gemini answers scene and text questions, and the Gemini Live API gives walking directions | Python · YOLOv8 · MiDaS · Gemini · React |
+| 🤖 **[Personal Helper Agent](https://github.com/vbSHADOW7/Personal-helper-agent)** | Modular Google ADK assistant with custom function-calling tools (calculator, time), Google Search, and per-agent model settings in YAML config | Python · Google ADK · Gemini |
+| 🗣️ **[Multilingual Voice Chatbot](https://github.com/vbSHADOW7/Multilingual_chatbot_app_with_voice_assist)** | Talk to it in English, Hindi or Telugu: offline Vosk speech recognition, Gemini replies via a Flask backend, Android text-to-speech | Kotlin · Vosk · Flask · Gemini |
+| 😴 **[Drowsiness Detection](https://github.com/vbSHADOW7/Drowsiness_detection)** | Real-time alarm that tracks eye landmarks with MediaPipe and beeps when the eye aspect ratio stays low for 2 s. No training data needed | Python · OpenCV · MediaPipe |
 
-**Team projects:** [SyncSpace](https://github.com/Vardhan02/SyncSpace), a personality-based roommate matcher (UCC CS6422)
+---
+
+### 🛠️ Tech stack
+
+<p>
+  <img src="https://skillicons.dev/icons?i=py,java,kotlin,dart,js&theme=dark" alt="Languages"/><br/>
+  <img src="https://skillicons.dev/icons?i=pytorch,tensorflow,opencv,sklearn&theme=dark" alt="ML"/><br/>
+  <img src="https://skillicons.dev/icons?i=spring,flask,nodejs,androidstudio,flutter,firebase,supabase,postgres,redis&theme=dark" alt="Apps and backend"/><br/>
+  <img src="https://skillicons.dev/icons?i=git,linux,gcp,vercel,latex&theme=dark" alt="Tools"/>
+</p>
+
+**Also:** Google ADK and function calling · Gemini API · YOLO · MiDaS · MediaPipe · Room · Retrofit · Power BI · Jira / Agile
 
 ---
 
 ### 🏆 Highlights
 
-- 🥇 **Best Project award** for my bachelor's major project, an AI-powered assistant for blind users
-- 🏎️ **2nd place, Cost Event** at SUPRA SAE India 2025 (Powertrain Head, Tachyon Motorsports)
+- 🥇 **Best Project** (2022–2026 batch), JSS Open Day Project Exhibition, for BLAST
+- 🏎️ **2nd place, Cost Event**, SUPRA SAEINDIA Student Formula 2025, as Powertrain Head for Tachyon Motorsports
 
 ---
 
-### 📊 GitHub stats
-
 <p>
   <img height="165" src="https://github-readme-stats.vercel.app/api?username=vbSHADOW7&show_icons=true&hide_border=true&theme=github_dark&count_private=true" alt="GitHub stats"/>
-  <img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=vbSHADOW7&layout=compact&hide_border=true&theme=github_dark" alt="Top languages"/>
 </p>
 
-<p align="center"><i>Open to graduate roles and collaborations in Ireland. Feel free to reach out!</i></p>
+<p align="center"><i>Open to graduate roles in Ireland. Feel free to reach out!</i></p>
