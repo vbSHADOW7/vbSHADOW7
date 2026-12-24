@@ -70,7 +70,7 @@ txt = (t(unb(), "Vishnu", 71, X, 214, T1, track=-.015) + t(unb(), "Bharadwaj", 7
        + t(ins(600), "Software and ML engineer", 29, X, 352, GOLD)
        + para(ins(400), "I turn machine-learning models into software people use.", 23, X, 402, T1, 400)[0]
        + para(ins(400), "MSc Computing Science,\nUniversity College Cork", 20, X, 486, T2, 500)[0])
-hero("hero", 1280, 640, "nebula-wide", 884, 306, 104, (262, 304), 25, 18.5, txt, lambda x, y: x < 600 and 130 < y < 530)
+hero("hero", 1280, 640, "nebula-wide", 877, 306, 104, (260, 302), 25, 18.5, txt, lambda x, y: x < 600 and 130 < y < 530)
 
 X = 48
 txt = (t(unb(), "Vishnu", 82, X, 128, T1, track=-.015) + t(unb(), "Bharadwaj", 82, X, 216, T1, track=-.015)
