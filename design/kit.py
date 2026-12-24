@@ -1,137 +1,119 @@
-"""Shared design tokens and helpers for the space/rocketry GitHub profile."""
+"""Shared tokens and drawing helpers for the profile graphics."""
+import base64
+import io
 import math
 import random
-from textpath import text_path, measure
-
 from pathlib import Path
-F = Path(__file__).resolve().parent / "fonts"
-UNB = f"{F}/unbounded-latin-{{w}}-normal.woff"
-INS = f"{F}/instrument-sans-latin-{{w}}-normal.woff"
+
+from textpath import measure, text_path
+
+HERE = Path(__file__).resolve().parent
+ASSETS = HERE.parent / "assets"
+ASSETS.mkdir(exist_ok=True)
+
+# Same palette as vishnubharadwaj.vercel.app
+SPACE0, SPACE1, SPACE2 = "#04081A", "#070E22", "#0C1633"
+SURF1, SURF2, GLOW = "#101C3A", "#16244A", "#2B3F7A"
+T1, T2, T3 = "#EEF1F8", "#B9C3DD", "#8A96BA"
+GOLD, TELEM, AURORA = "#F5B83D", "#7CC4FF", "#3FD0C9"
+LAV, VERD, EMBER = "#B79CFF", "#8BD46A", "#FF8A4C"
+LINE = 'stroke="#B9C3DD" stroke-opacity=".16"'
 
 
-def unb(w=600):
-    return UNB.format(w=w)
+def unb(w=700):
+    return str(HERE / f"fonts/unbounded-latin-{w}-normal.woff")
 
 
 def ins(w=400):
-    return INS.format(w=w)
+    return str(HERE / f"fonts/instrument-sans-latin-{w}-normal.woff")
 
 
-# palette
-VOID = "#070E22"
-NIGHT = "#101C3A"
-DEEP = "#1B2C5C"
-GLOW = "#2B3F7A"
-STAR = "#EEF1F8"
-GOLD = "#F5B83D"
-TELEM = "#7CC4FF"
-AURORA = "#3FD0C9"
-NEBULA = "#6A4BD6"
-MUTED = "#B9C3DD"
-FAINT = "#6F7BA0"
+def t(font, s, size, x, y, fill, anchor="start", track=0.0, extra=""):
+    """One line of text as outlines, so it looks the same in every browser."""
+    d, _ = text_path(font, s, size, x, y, tracking=track, anchor=anchor)
+    return f'<path d="{d}" fill="{fill}" {extra}/>'
 
 
-def wrap(font, text, size, max_w):
-    words, lines, cur = text.split(), [], ""
-    for w in words:
-        trial = (cur + " " + w).strip()
-        if measure(font, trial, size) <= max_w or not cur:
-            cur = trial
-        else:
-            lines.append(cur)
-            cur = w
-    if cur:
-        lines.append(cur)
-    return lines
+def wrap(font, s, size, max_w):
+    out = []
+    for part in s.split("\n"):
+        cur = ""
+        for w in part.split():
+            trial = f"{cur} {w}".strip()
+            if cur and measure(font, trial, size) > max_w:
+                out.append(cur)
+                cur = w
+            else:
+                cur = trial
+        out.append(cur)
+    return out
 
 
-def tp(font, text, size, x, y, fill, anchor="start", tracking=0.0, extra=""):
-    d, w = text_path(font, text, size, x, y, tracking=tracking, anchor=anchor)
-    return f'<path d="{d}" fill="{fill}" {extra}/>', w
+def para(font, s, size, x, y, fill, max_w, lh=1.42):
+    """Wrapped text. Returns (svg, baseline of the line after the last)."""
+    lines = wrap(font, s, size, max_w)
+    svg = "".join(t(font, ln, size, x, y + i * size * lh, fill) for i, ln in enumerate(lines))
+    return svg, y + len(lines) * size * lh
 
 
-def starfield(seed, w, h, n, avoid=None, twinkle=0, max_y=None, cls="tw"):
-    rnd = random.Random(seed)
-    out, css = [], []
-    max_y = max_y or h
+def chips(names, x, y, size, col, max_w=9999):
+    """Row of tool names. Returns (svg, bottom y)."""
+    out, cx, h = [], x, size * 1.95
+    for n in names:
+        w = measure(ins(500), n, size) + size * 1.4
+        if cx + w > x + max_w:
+            cx, y = x, y + h + size * .55
+        out.append(f'<rect x="{cx:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{h/2:.1f}" fill="{col}" '
+                   f'fill-opacity=".09" stroke="{col}" stroke-opacity=".38"/>'
+                   + t(ins(500), n, size, cx + size * .7, y + h / 2 + size * .35, T1))
+        cx += w + size * .5
+    return "".join(out), y + h
+
+
+def stars(seed, w, h, n, twinkle=0, skip=None):
+    r = random.Random(seed)
+    out = []
     for i in range(n):
-        x, y = rnd.uniform(0, w), rnd.uniform(0, max_y)
-        if avoid and avoid[0] < x < avoid[2] and avoid[1] < y < avoid[3] and rnd.random() < 0.8:
+        x, y = r.uniform(0, w), r.uniform(0, h)
+        if skip and skip(x, y):
             continue
-        r = rnd.choice([0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2, 1.5])
-        o = rnd.uniform(0.25, 0.95)
-        col = rnd.choice([STAR] * 6 + [TELEM, "#FFE7B0"])
-        if twinkle and i % max(1, n // twinkle) == 0:
-            dur = rnd.uniform(2.5, 6.5)
-            dl = rnd.uniform(0, 6)
-            out.append(f'<circle class="{cls}" style="animation-duration:{dur:.1f}s;animation-delay:-{dl:.1f}s" '
-                       f'cx="{x:.1f}" cy="{y:.1f}" r="{r + 0.4}" fill="{col}" opacity="{o:.2f}"/>')
-        else:
-            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{col}" opacity="{o:.2f}"/>')
+        rad, o = r.choice([.5, .6, .7, .8, 1, 1.3]), r.uniform(.2, .85)
+        c = r.choice([T1] * 5 + [TELEM, "#FFE7B0"])
+        a = ""
+        if i < twinkle:
+            rad += .5
+            a = f' class="tw" style="animation-duration:{r.uniform(3, 7):.1f}s;animation-delay:-{r.uniform(0, 6):.1f}s"'
+        out.append(f'<circle{a} cx="{x:.0f}" cy="{y:.0f}" r="{rad}" fill="{c}" opacity="{o:.2f}"/>')
     return "".join(out)
 
 
-TWINKLE_CSS = """
-  .tw { animation: twinkle 4s ease-in-out infinite alternate; }
-  @keyframes twinkle { 0% { opacity: .15; } 100% { opacity: 1; } }
-"""
-
-REDUCED = """
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
-"""
-
-
-def glint(x, y, s=7, o=0.9, col=STAR):
-    return (f'<g opacity="{o}"><circle cx="{x}" cy="{y}" r="1.8" fill="{col}"/>'
-            f'<path d="M{x-s},{y}H{x+s}M{x},{y-s}V{y+s}" stroke="{col}" stroke-width="0.7" opacity="0.7"/></g>')
+def embed(path_or_img, quality=86, **kw):
+    """Raster as a data URI, so every graphic is one self-contained file."""
+    from PIL import Image
+    im = path_or_img if hasattr(path_or_img, "save") else Image.open(path_or_img)
+    b = io.BytesIO()
+    im.save(b, "WEBP", quality=quality, method=6, **kw)
+    return "data:image/webp;base64," + base64.b64encode(b.getvalue()).decode()
 
 
-def rocket(scale=1.0, flame=True):
-    """Model rocket drawn pointing +x around the origin."""
-    f = ""
-    if flame:
-        f = (f'<ellipse class="plume" cx="-26" cy="0" rx="16" ry="7" fill="{GOLD}" opacity=".45" filter="url(#soft)"/>'
-             f'<path class="flame" d="M-17,-3.4 Q-36,0 -17,3.4 Z" fill="{GOLD}"/>'
-             f'<path class="flame2" d="M-17,-1.8 Q-27,0 -17,1.8 Z" fill="#FFF3D6"/>')
-    return (f'<g transform="scale({scale})">{f}'
-            f'<path d="M-15,-3.8 H5 Q12,-3 16,0 Q12,3 5,3.8 H-15 Z" fill="{STAR}"/>'
-            f'<path d="M-15,-3.8 L-20,-9.5 L-9,-3.8 Z M-15,3.8 L-20,9.5 L-9,3.8 Z" fill="{TELEM}"/>'
-            f'<rect x="-4" y="-3.8" width="2.4" height="7.6" fill="{GLOW}"/>'
-            f'<circle cx="4" cy="0" r="1.4" fill="{GLOW}"/></g>')
+BASE_CSS = """.tw{animation:tw 4s ease-in-out infinite alternate}@keyframes tw{0%{opacity:.12}to{opacity:1}}"""
+STILL = "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
 
 
-DEFS_COMMON = """
-  <filter id="soft" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>
-  <filter id="glowf" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2" result="b"/>
-    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <filter id="neb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="55"/></filter>
-"""
-
-
-class Bezier:
-    def __init__(self, p0, p1, p2, p3, n=2000):
-        self.P = (p0, p1, p2, p3)
-        self.pts = [self.at(i / n) for i in range(n + 1)]
-        self.cum = [0.0]
-        for a, b in zip(self.pts, self.pts[1:]):
-            self.cum.append(self.cum[-1] + math.dist(a, b))
-        self.L = self.cum[-1]
-        self.n = n
-
-    def at(self, t):
-        (x0, y0), (x1, y1), (x2, y2), (x3, y3) = self.P
-        mt = 1 - t
-        return (mt**3 * x0 + 3 * mt * mt * t * x1 + 3 * mt * t * t * x2 + t**3 * x3,
-                mt**3 * y0 + 3 * mt * mt * t * y1 + 3 * mt * t * t * y2 + t**3 * y3)
-
-    def frac(self, f):
-        import bisect
-        i = bisect.bisect_left(self.cum, f * self.L)
-        i = max(1, min(i, self.n - 1))
-        (x0, y0), (x1, y1) = self.pts[i - 1], self.pts[i + 1]
-        ang = math.atan2(y1 - y0, x1 - x0)
-        return self.pts[i], ang
-
-    def d(self):
-        (x0, y0), (x1, y1), (x2, y2), (x3, y3) = self.P
-        return f"M{x0},{y0} C{x1},{y1} {x2},{y2} {x3},{y3}"
+def panel(name, w, h, title, desc, body, css="", defs="", accent=None, glow=(.85, .1), rx=26, frame=True):
+    """Write one panel to assets/<name>.svg."""
+    g = ""
+    if accent:
+        g = (f'<radialGradient id="ac" cx="{glow[0]}" cy="{glow[1]}" r=".75"><stop offset="0" stop-color="{accent}" '
+             f'stop-opacity=".20"/><stop offset="1" stop-color="{accent}" stop-opacity="0"/></radialGradient>')
+    fr = f'<rect x=".75" y=".75" width="{w-1.5}" height="{h-1.5}" rx="{rx-.75}" fill="none" {LINE} stroke-width="1.5"/>' if frame else ""
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-labelledby="t d">'
+           f'<title id="t">{title}</title><desc id="d">{desc}</desc>'
+           f'<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{SPACE2}"/>'
+           f'<stop offset="1" stop-color="{SPACE1}"/></linearGradient>{g}'
+           f'<clipPath id="card"><rect width="{w}" height="{h}" rx="{rx}"/></clipPath>{defs}</defs>'
+           f'<style>{BASE_CSS}{css}{STILL}</style><g clip-path="url(#card)"><rect width="{w}" height="{h}" fill="url(#bg)"/>'
+           + (f'<rect width="{w}" height="{h}" fill="url(#ac)"/>' if accent else "") + f'{body}{fr}</g></svg>')
+    p = ASSETS / f"{name}.svg"
+    p.write_text(svg)
+    print(f"{p.name:26} {len(svg)/1024:6.0f} KB")
